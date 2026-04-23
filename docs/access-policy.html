@@ -13,6 +13,7 @@
             --muted: #667788;
             --border: #dfe5ea;
             --primary: #6d8395;
+            --primary-soft: #e9eef2;
             --shadow: 0 10px 30px rgba(36, 50, 64, 0.08);
         }
 
@@ -68,6 +69,19 @@
             margin-right: 10px;
         }
 
+        .lang-label {
+            display: inline-block;
+            margin: 4px 0 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
         ul,
         ol {
             padding-left: 20px;
@@ -78,65 +92,68 @@
 <body>
     <div class="container">
         <div class="card">
-            <p><a href="./index.html">Back to project page</a></p>
-            <h1>Access Policy</h1>
-            <p>
-                BioAge Calculator is released as public software code plus controlled access to model assets. The
-                public repository includes runnable demo workflows, but does not distribute pretrained weights,
-                production bias-correction bundles, or private deployment configurations.
-            </p>
+            <p><a href="./index.html">返回项目页 / Back to project page</a></p>
+            <h1>访问政策 / Access Policy</h1>
+            <span class="lang-label">中文</span>
+            <p>BioAge Calculator 采用“公开代码 + 受控访问模型资产”的发布方式。公开仓库包含可运行的 demo 工作流，但不分发预训练权重、正式偏倚校正参数包或私有部署配置。</p>
+            <span class="lang-label">English</span>
+            <p>BioAge Calculator follows a "public code + controlled model access" release approach. The public repository includes runnable demo workflows, but it does not distribute pretrained weights, production bias-correction bundles, or private deployment configurations.</p>
         </div>
 
         <div class="card">
-            <h2>Public release includes</h2>
+            <h2>公开发布包含内容 / Public Release Includes</h2>
             <ul>
-                <li>frontend interface and interaction logic</li>
-                <li>backend API framework and demo-safe inference flow</li>
-                <li>Electron desktop wrapper</li>
-                <li>sample inputs, documentation, and integration scaffolding</li>
+                <li>前端界面与交互逻辑 / Frontend interface and interaction logic</li>
+                <li>后端 API 框架与 demo 安全推理流程 / Backend API framework and demo-safe inference flow</li>
+                <li>Electron 桌面壳 / Electron desktop wrapper</li>
+                <li>示例输入、文档与集成说明 / Sample inputs, documentation, and integration scaffolding</li>
             </ul>
         </div>
 
         <div class="card">
-            <h2>Not included in the public repository</h2>
+            <h2>公开仓库不包含 / Not Included in the Public Repository</h2>
             <ul>
-                <li>pretrained model weights</li>
-                <li>production bias-correction parameters</li>
-                <li>restricted deployment configs</li>
-                <li>training data and protected intermediate results</li>
-                <li>private credentials or licensed research assets</li>
+                <li>预训练模型权重 / Pretrained model weights</li>
+                <li>正式偏倚校正参数 / Production bias-correction parameters</li>
+                <li>受限部署配置 / Restricted deployment configs</li>
+                <li>训练数据与受保护的中间结果 / Training data and protected intermediate results</li>
+                <li>私有凭证或受许可研究资产 / Private credentials or licensed research assets</li>
             </ul>
         </div>
 
         <div class="card">
-            <h2>Who may request access</h2>
+            <h2>可申请访问对象 / Who May Request Access</h2>
             <ul>
-                <li>academic researchers</li>
-                <li>independent validation teams</li>
-                <li>non-commercial collaborators</li>
-                <li>approved multi-center or methodology partners</li>
+                <li>学术研究人员 / Academic researchers</li>
+                <li>独立验证团队 / Independent validation teams</li>
+                <li>非商业合作方 / Non-commercial collaborators</li>
+                <li>获批的多中心或方法学合作伙伴 / Approved multi-center or methodology partners</li>
             </ul>
-            <p>
-                Commercial use, product integration, redistribution, or paid-service deployment require separate
-                written authorization.
-            </p>
+            <p>商业用途、产品集成、再分发或收费服务部署需要单独书面授权。</p>
+            <p>Commercial use, product integration, redistribution, or paid-service deployment require separate written authorization.</p>
         </div>
 
         <div class="card">
-            <h2>Default usage restrictions</h2>
+            <h2>默认使用限制 / Default Usage Restrictions</h2>
             <ol>
-                <li>Use is limited to the approved applicant and approved institutional scope.</li>
-                <li>Weights, parameter bundles, or private download links must not be redistributed.</li>
-                <li>Authorized assets must not be uploaded to public repositories or model hubs.</li>
-                <li>Outputs are research-oriented statistical estimates and must not be presented as clinical diagnosis.</li>
-                <li>Publications or reports should cite the software repository and related work as requested.</li>
+                <li>仅限获批申请人与获批机构范围内使用。 / Use is limited to the approved applicant and institutional scope.</li>
+                <li>不得再分发权重、参数包或私有下载链接。 / Weights, parameter bundles, and private download links must not be redistributed.</li>
+                <li>不得上传至公开仓库、网盘或模型社区。 / Authorized assets must not be uploaded to public repositories, cloud drives, or model hubs.</li>
+                <li>输出为科研统计估计，不得表述为临床诊断。 / Outputs are research-oriented statistical estimates and must not be presented as clinical diagnosis.</li>
+                <li>论文或报告应按要求引用软件仓库与相关工作。 / Publications or reports should cite the software repository and related work as requested.</li>
             </ol>
         </div>
 
         <div class="card">
-            <h2>Useful links</h2>
+            <h2>知识产权说明 / Intellectual Property Note</h2>
+            <p>公开代码采用 Apache-2.0 许可证，但该许可不覆盖模型权重、正式参数包、训练数据和其他未公开资产。</p>
+            <p>The public code is released under Apache-2.0, but that license does not cover model weights, production parameter bundles, training data, or other non-public assets.</p>
+        </div>
+
+        <div class="card">
+            <h2>相关链接 / Useful Links</h2>
             <p>
-                <a class="button" href="./model-request.html">Model request page</a>
+                <a class="button" href="./model-request.html">模型申请页 / Model request page</a>
                 <a class="button" href="./ACCESS_POLICY.md">Markdown source</a>
             </p>
         </div>

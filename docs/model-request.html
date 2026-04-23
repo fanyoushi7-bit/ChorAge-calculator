@@ -13,6 +13,7 @@
             --muted: #667788;
             --border: #dfe5ea;
             --primary: #6d8395;
+            --primary-soft: #e9eef2;
             --shadow: 0 10px 30px rgba(36, 50, 64, 0.08);
         }
 
@@ -72,6 +73,19 @@
             margin-right: 10px;
         }
 
+        .lang-label {
+            display: inline-block;
+            margin: 4px 0 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
         .code {
             background: #f8fafc;
             border: 1px solid var(--border);
@@ -87,53 +101,57 @@
 <body>
     <div class="container">
         <div class="card">
-            <p><a href="./index.html">Back to project page</a></p>
-            <h1>Model Request</h1>
-            <p>
-                Use this page as the public entry point for requesting controlled access to model weights or private
-                deployment assets.
-            </p>
+            <p><a href="./index.html">返回项目页 / Back to project page</a></p>
+            <h1>模型申请 / Model Request</h1>
+            <span class="lang-label">中文</span>
+            <p>本页可作为申请模型权重、私有参数包或受控部署资产的公开入口。</p>
+            <span class="lang-label">English</span>
+            <p>Use this page as the public entry point for requesting controlled access to model weights, private parameter bundles, or deployment assets.</p>
         </div>
 
         <div class="card">
-            <h2>Recommended request contents</h2>
+            <h2>建议提供的信息 / Recommended Request Contents</h2>
             <ul>
-                <li>name, position, institution, department, and contact email</li>
-                <li>request type: academic validation, external evaluation, collaboration, or commercial assessment</li>
-                <li>resources requested: weights, parameter bundle, private config directory, deployment guidance</li>
-                <li>intended data source and whether human subjects data are involved</li>
-                <li>expected outputs: manuscript, validation report, prototype, internal evaluation</li>
-                <li>whether publication, public demo, or product integration is planned</li>
+                <li>姓名、职位、单位、部门和联系邮箱 / Name, position, institution, department, and contact email</li>
+                <li>申请类型：学术验证、外部评估、合作研究或商业评估 / Request type: academic validation, external evaluation, collaboration, or commercial assessment</li>
+                <li>所需资源：权重、参数包、私有配置目录、部署说明 / Resources requested: weights, parameter bundle, private config directory, or deployment guidance</li>
+                <li>拟用数据来源及是否涉及人体数据 / Intended data source and whether human-subject data are involved</li>
+                <li>预期输出：论文、验证报告、原型或内部评估 / Expected outputs: manuscript, validation report, prototype, or internal evaluation</li>
+                <li>是否计划发表、公开展示或产品集成 / Whether publication, public demo, or product integration is planned</li>
             </ul>
         </div>
 
         <div class="card">
-            <h2>Minimum commitments</h2>
+            <h2>最低承诺 / Minimum Commitments</h2>
             <ul>
-                <li>the public demo mode is not equivalent to real model inference</li>
-                <li>authorized assets will only be used within the approved scope</li>
-                <li>model files or private links will not be redistributed</li>
-                <li>outputs will not be used as a direct clinical diagnosis</li>
-                <li>publications will cite the project as requested</li>
+                <li>公开 demo mode 不等于真实模型推理 / The public demo mode is not equivalent to real model inference</li>
+                <li>授权资产仅在获批范围内使用 / Authorized assets will be used only within the approved scope</li>
+                <li>模型文件或私有链接不会再分发 / Model files or private links will not be redistributed</li>
+                <li>输出不会直接作为临床诊断结论 / Outputs will not be used as direct clinical diagnosis</li>
+                <li>论文和报告将按要求引用项目 / Publications will cite the project as requested</li>
             </ul>
         </div>
 
         <div class="card">
-            <h2>Suggested email subject</h2>
+            <h2>建议邮件标题 / Suggested Email Subject</h2>
             <div class="code">[Model Access Request] BioAge Calculator - Name - Institution - Purpose</div>
         </div>
 
         <div class="card">
-            <h2>Suggested opening paragraph</h2>
+            <h2>建议邮件开头 / Suggested Opening Paragraph</h2>
             <div class="code">您好，我们希望申请 BioAge Calculator 项目的预训练模型权重访问权限，
-用于[学术研究/外部验证/合作评估]。以下为申请信息与用途说明。</div>
+用于[学术研究/外部验证/合作评估]。以下为申请信息与用途说明。
+
+Hello, we would like to request access to the pretrained model weights for the
+BioAge Calculator project for [academic research / external validation /
+collaborative evaluation]. Below is our request information and intended use.</div>
         </div>
 
         <div class="card">
-            <h2>Useful links</h2>
+            <h2>相关链接 / Useful Links</h2>
             <p>
                 <a class="button" href="./MODEL_REQUEST_TEMPLATE.md">Markdown template</a>
-                <a class="button" href="./access-policy.html">Access policy</a>
+                <a class="button" href="./access-policy.html">访问政策 / Access policy</a>
             </p>
         </div>
     </div>
