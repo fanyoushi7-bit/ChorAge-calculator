@@ -1,8 +1,26 @@
 # LLM 解释生成提示词模板 (Prompt Templates)
 
-本以此文档补充说明“基于大语言模型的健康报告生成”的具体实现方式。为了确保生成内容的准确性与可控性，系统采用了结构化的提示词（Prompt）构建策略。
+本文档补充说明“基于大语言模型的健康报告生成”在本项目中的实现思路。为提高输出的可控性与可读性，系统采用结构化提示词（Prompt）来组织 BAA 摘要、纵向风险结果与用户追问重点。
 
-以下展示了两个核心场景的中文提示词模板示例，旨在生成符合中国用户习惯的专业解读。
+This document summarizes how LLM-based health-report explanations are organized in this project. To keep the generated content readable and controllable, the system uses structured prompts that package BAA summaries, longitudinal risk results, and user follow-up preferences.
+
+当前实现与公开版仓库保持一致：
+
+- 前端通过 `/api/explain` 发送当前语言、MR 风险结果、用户勾选的关注主题和自定义问题；
+- 后端会把 Top 风险、证据强度和 BAA 信息整理成摘要；
+- 默认兼容 DeepSeek 风格的 Chat Completions 接口，也可替换为兼容的 Base URL；
+- 公开版 `demo mode` 主要用于展示解释流程，不代表真实临床输出。
+
+Current behavior in the public release:
+
+- the frontend sends the current language, MR results, prompt options, and custom questions to `/api/explain`;
+- the backend summarizes top risks, evidence strength, and BAA-related signals before calling the LLM;
+- the default setup is compatible with DeepSeek-style Chat Completions endpoints, but the base URL can be replaced;
+- the public `demo mode` demonstrates the explanation workflow only and should not be treated as a clinical output.
+
+以下示例展示两个核心场景的提示词结构，主要以中文用户场景为例；如需英文解读，可通过请求中的 `language` 字段切换。
+
+The examples below show two core prompt patterns, mainly written for Chinese-speaking users. English explanations can be requested through the `language` field.
 
 ## 场景一：综合健康风险解读 (Comprehensive Risk Analysis)
 
