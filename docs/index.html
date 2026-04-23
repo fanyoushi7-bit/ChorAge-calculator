@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAge Calculator</title>
+    <meta name="description" content="BioAge Calculator public release: runnable demo mode, access policy, and code availability resources.">
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --surface: #ffffff;
+            --text: #243240;
+            --muted: #667788;
+            --border: #dfe5ea;
+            --primary: #6d8395;
+            --primary-soft: #e9eef2;
+            --accent: #b97a6d;
+            --green: #6d8a72;
+            --shadow: 0 10px 30px rgba(36, 50, 64, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .hero {
+            padding: 64px 0 32px;
+        }
+
+        .hero-card,
+        .section-card,
+        .code-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-card {
+            padding: 40px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 6px 10px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0 0 12px;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+        }
+
+        p {
+            margin: 0 0 12px;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .button.primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .section {
+            padding: 18px 0 10px;
+        }
+
+        .section-card {
+            padding: 28px;
+        }
+
+        .list {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .badge {
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .badge.demo {
+            color: var(--green);
+            background: #eef4ef;
+        }
+
+        .badge.restricted {
+            color: var(--accent);
+            background: #f8ece8;
+        }
+
+        .code-card {
+            padding: 24px;
+            overflow: auto;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .footer {
+            padding: 32px 0 60px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .grid-3,
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-card,
+            .section-card,
+            .code-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero">
+        <div class="container">
+            <div class="hero-card">
+                <div class="eyebrow">Public Release</div>
+                <h1>BioAge Calculator</h1>
+                <p>
+                    A public software release for chest imaging-based biological age reporting, longitudinal risk
+                    presentation, and interface integration.
+                </p>
+                <p>
+                    This repository ships a runnable <strong>demo mode</strong> for workflow demonstration. Pretrained
+                    model weights, restricted parameter bundles, and private deployment assets are not included in the
+                    public release.
+                </p>
+                <div class="badge-row">
+                    <span class="badge demo">Runnable demo mode</span>
+                    <span class="badge">Apache-2.0 code license</span>
+                    <span class="badge restricted">Weights not publicly distributed</span>
+                </div>
+                <div class="hero-actions">
+                    <a class="button primary" href="#quick-start">Quick Start</a>
+                    <a class="button" href="./access-policy.html">Access Policy</a>
+                    <a class="button" href="./model-request.html">Request Template</a>
+                    <a class="button" href="./code-availability.html">Code Availability</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="section">
+            <div class="grid grid-3">
+                <div class="section-card">
+                    <h2>What is public</h2>
+                    <ul class="list">
+                        <li>Frontend interface and interaction logic</li>
+                        <li>Backend API framework and demo inference flow</li>
+                        <li>Electron desktop wrapper</li>
+                        <li>Sample CSV inputs and documentation</li>
+                        <li>Templates for publication and controlled access</li>
+                    </ul>
+                </div>
+                <div class="section-card">
+                    <h2>What is not public</h2>
+                    <ul class="list">
+                        <li>Pretrained model weights</li>
+                        <li>Production bias-correction parameter bundles</li>
+                        <li>Restricted deployment configurations</li>
+                        <li>Training data and protected intermediate assets</li>
+                        <li>Private credentials and licensed resources</li>
+                    </ul>
+                </div>
+                <div class="section-card">
+                    <h2>Who is this for</h2>
+                    <ul class="list">
+                        <li>Authors preparing code availability statements</li>
+                        <li>Reviewers and readers checking software structure</li>
+                        <li>Developers integrating the public interface</li>
+                        <li>Researchers requesting controlled validation access</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="grid grid-2">
+                <div class="section-card">
+                    <h2>Run modes</h2>
+                    <h3>Demo mode</h3>
+                    <p>
+                        Public default mode. The application can run locally without private model assets and returns
+                        synthetic but schema-compatible outputs for interface and workflow demonstration.
+                    </p>
+                    <h3>Authorized mode</h3>
+                    <p>
+                        Enabled only after approved access. Private assets are mounted through
+                        <code>BIOAGE_PRIVATE_RADIOAGE_ROOT</code> and
+                        <code>BIOAGE_PRIVATE_CONFIG_DIR</code>, which activates real inference.
+                    </p>
+                </div>
+                <div class="section-card">
+                    <h2>Sample resources</h2>
+                    <ul class="list">
+                        <li><a href="./radiomics_sample.csv">radiomics_sample.csv</a></li>
+                        <li><a href="./radiomics_sample_local.csv">radiomics_sample_local.csv</a></li>
+                        <li><a href="./radiomics_samples_multi.csv">radiomics_samples_multi.csv</a></li>
+                        <li><a href="./hema_sample.csv">hema_sample.csv</a></li>
+                        <li><a href="./bodycomp_sample.csv">bodycomp_sample.csv</a></li>
+                    </ul>
+                    <p>
+                        These files are provided for public demonstration and input-format reference only.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="quick-start">
+            <div class="section-card">
+                <h2>Local quick start</h2>
+                <div class="code-card">
+                    <pre>cd E:\ctdata\radioagev2\bioage_calculator
+pip install -r backend\requirements.txt
+powershell -ExecutionPolicy Bypass -File .\start_app.ps1</pre>
+                </div>
+                <p style="margin-top: 14px;">
+                    The Windows launcher starts the public demo at
+                    <code>http://127.0.0.1:5500/index.html</code>.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-card">
+                <h2>Suggested code availability statement</h2>
+                <div class="code-card">
+                    <pre>Code availability:
+The software code for the BioAge Calculator, including the frontend interface,
+backend API framework, and desktop wrapper, is publicly available under the
+Apache-2.0 License. The public release provides a runnable demo mode for
+interface and workflow demonstration. Pretrained model weights and restricted
+deployment parameters are not included in the public repository.</pre>
+                </div>
+                <p style="margin-top: 14px;">
+                    For a longer journal-ready version, see
+                    <a href="./CODE_AVAILABILITY_TEMPLATE.md">CODE_AVAILABILITY_TEMPLATE.md</a>.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="grid grid-2">
+                <div class="section-card">
+                    <h2>Access and licensing</h2>
+                    <p>
+                        The public code is released under Apache-2.0. Model weights, production parameter bundles,
+                        and other restricted assets are not covered by that license.
+                    </p>
+                    <ul class="list">
+                        <li><a href="./ACCESS_POLICY.md">Weight access policy</a></li>
+                        <li><a href="./MODEL_REQUEST_TEMPLATE.md">Model request template</a></li>
+                    </ul>
+                </div>
+                <div class="section-card">
+                    <h2>GitHub Pages note</h2>
+                    <p>
+                        This page is designed to be published directly from the repository <code>docs/</code>
+                        directory. It can serve as the project landing page for manuscript submission,
+                        software demonstration, and public access documentation.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            BioAge Calculator public release: code open, runnable demo available, private model assets distributed only
+            under controlled access.
+        </div>
+    </footer>
+</body>
+
+</html>

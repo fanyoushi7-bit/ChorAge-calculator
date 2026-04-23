@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Availability | BioAge Calculator</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --surface: #ffffff;
+            --text: #243240;
+            --muted: #667788;
+            --border: #dfe5ea;
+            --primary: #6d8395;
+            --shadow: 0 10px 30px rgba(36, 50, 64, 0.08);
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+
+        .container {
+            width: min(920px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0 56px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 18px;
+        }
+
+        h1,
+        h2 {
+            margin: 0 0 12px;
+            line-height: 1.2;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <p><a href="./index.html">Back to project page</a></p>
+            <h1>Code Availability</h1>
+            <p>
+                This page provides manuscript-ready text for journals that require a code availability statement while
+                keeping model weights and restricted deployment assets out of the public repository.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Short version</h2>
+            <pre>Code availability:
+Source code is publicly available at [GitHub URL] under the Apache-2.0
+License. The repository provides a runnable demo mode but does not include
+pretrained model weights or restricted deployment parameters. Controlled access
+to selected model assets may be considered for approved academic validation.</pre>
+        </div>
+
+        <div class="card">
+            <h2>Longer journal-ready version</h2>
+            <pre>Code availability:
+The software code for the BioAge Calculator, including the frontend interface,
+backend API framework, and desktop wrapper, is publicly available at [GitHub
+URL] under the Apache-2.0 License. The public release includes a runnable demo
+mode for interface and workflow demonstration. Pretrained model weights,
+bias-correction parameter bundles, and restricted deployment configurations are
+not distributed in the public repository. Approved academic researchers may
+request controlled access to selected model assets for non-commercial
+validation, subject to the project access policy.</pre>
+        </div>
+
+        <div class="card">
+            <h2>Recommended companion materials</h2>
+            <p>
+                When submitting a manuscript, pair the statement above with:
+            </p>
+            <ul>
+                <li>`README.md` for the public release scope</li>
+                <li>`ACCESS_POLICY.md` for controlled asset access</li>
+                <li>`MODEL_REQUEST_TEMPLATE.md` for formal requests</li>
+                <li>optionally, a Zenodo DOI linked to the GitHub release</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <p>
+                <a class="button" href="./CODE_AVAILABILITY_TEMPLATE.md">Markdown source</a>
+                <a class="button" href="./access-policy.html">Access policy</a>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

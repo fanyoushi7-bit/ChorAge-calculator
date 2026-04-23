@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Policy | BioAge Calculator</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --surface: #ffffff;
+            --text: #243240;
+            --muted: #667788;
+            --border: #dfe5ea;
+            --primary: #6d8395;
+            --shadow: 0 10px 30px rgba(36, 50, 64, 0.08);
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+
+        .container {
+            width: min(920px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 40px 0 56px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 18px;
+        }
+
+        h1,
+        h2 {
+            margin: 0 0 12px;
+            line-height: 1.2;
+        }
+
+        p,
+        li {
+            color: var(--muted);
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            margin-right: 10px;
+        }
+
+        ul,
+        ol {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <p><a href="./index.html">Back to project page</a></p>
+            <h1>Access Policy</h1>
+            <p>
+                BioAge Calculator is released as public software code plus controlled access to model assets. The
+                public repository includes runnable demo workflows, but does not distribute pretrained weights,
+                production bias-correction bundles, or private deployment configurations.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Public release includes</h2>
+            <ul>
+                <li>frontend interface and interaction logic</li>
+                <li>backend API framework and demo-safe inference flow</li>
+                <li>Electron desktop wrapper</li>
+                <li>sample inputs, documentation, and integration scaffolding</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Not included in the public repository</h2>
+            <ul>
+                <li>pretrained model weights</li>
+                <li>production bias-correction parameters</li>
+                <li>restricted deployment configs</li>
+                <li>training data and protected intermediate results</li>
+                <li>private credentials or licensed research assets</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Who may request access</h2>
+            <ul>
+                <li>academic researchers</li>
+                <li>independent validation teams</li>
+                <li>non-commercial collaborators</li>
+                <li>approved multi-center or methodology partners</li>
+            </ul>
+            <p>
+                Commercial use, product integration, redistribution, or paid-service deployment require separate
+                written authorization.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Default usage restrictions</h2>
+            <ol>
+                <li>Use is limited to the approved applicant and approved institutional scope.</li>
+                <li>Weights, parameter bundles, or private download links must not be redistributed.</li>
+                <li>Authorized assets must not be uploaded to public repositories or model hubs.</li>
+                <li>Outputs are research-oriented statistical estimates and must not be presented as clinical diagnosis.</li>
+                <li>Publications or reports should cite the software repository and related work as requested.</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h2>Useful links</h2>
+            <p>
+                <a class="button" href="./model-request.html">Model request page</a>
+                <a class="button" href="./ACCESS_POLICY.md">Markdown source</a>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

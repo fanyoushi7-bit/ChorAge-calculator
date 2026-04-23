@@ -1,0 +1,19 @@
+{
+  "exposures_meta": {
+    "ChestAge_BAA": { "mean": 0.0, "sd": 5.0 },
+    "SystemAge_CardioSys_BAA": { "mean": 0.0, "sd": 4.0 }
+  },
+  "outcomes": {
+    "hypertension": {
+      "label_zh": "高血压",
+      "label_en": "Hypertension",
+      "mr_type": "MVMR",
+      "evidence_grade": "moderate",
+      "betas_per_sd": {
+        "ChestAge_BAA": 0.12,
+        "SystemAge_CardioSys_BAA": 0.08
+      }
+    }
+  }
+}
+

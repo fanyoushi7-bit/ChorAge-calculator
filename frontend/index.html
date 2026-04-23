@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="page_title">多模态胸部生物学年龄计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Morandi Color Palette & Core Styles */
+        :root {
+            --morandi-bg: #F5F5F3;
+            --morandi-surface: #FFFFFF;
+            --morandi-blue: #7A8B99;
+            --morandi-blue-light: #E8ECEF;
+            --morandi-blue-dark: #5C6B73;
+            --morandi-green: #879D89;
+            --morandi-green-light: #EBF0EC;
+            --morandi-red: #C88274;
+            --morandi-red-light: #F7EAE8;
+            --morandi-text-main: #2C3E50;
+            --morandi-text-muted: #8395A7;
+            --morandi-border: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Inter', 'sans-serif';
+            background-color: var(--morandi-bg);
+            color: var(--morandi-text-main);
+            overflow-x: hidden;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .card-shadow {
+                box-shadow: none !important;
+                border: 1px solid var(--morandi-border);
+            }
+
+            #dashboard-right {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+        }
+
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-primary {
+            background-color: var(--morandi-blue);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--morandi-blue-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(122, 139, 153, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-input {
+            width: 100%;
+            border-radius: 0.5rem;
+            border: 1px solid var(--morandi-border);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #FAFAFA;
+        }
+
+        .form-input:focus {
+            border-color: var(--morandi-blue);
+            box-shadow: 0 0 0 3px rgba(122, 139, 153, 0.1);
+        }
+
+        .badge-green {
+            background-color: var(--morandi-green-light);
+            color: var(--morandi-green);
+        }
+
+        .badge-red {
+            background-color: var(--morandi-red-light);
+            color: var(--morandi-red);
+        }
+
+        .badge-blue {
+            background-color: var(--morandi-blue-light);
+            color: var(--morandi-blue);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col md:flex-row">
+    <!-- Left Panel: Controls & Inputs -->
+    <aside
+        class="w-full md:w-[360px] lg:w-[400px] bg-white border-r border-gray-200 flex flex-col h-screen sticky top-0 z-10 no-print flex-shrink-0">
+        <div class="p-6 border-b border-gray-100 flex-shrink-0">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h1 class="text-xl font-bold" data-i18n="hero_title" style="color: var(--morandi-text-main)">BioAge
+                        Calculator</h1>
+                    <p class="text-xs mt-1" style="color: var(--morandi-text-muted)" data-i18n="hero_subtitle">
+                        Multimodal Chest BAAs & Cox Risks</p>
+                </div>
+                <div class="inline-flex rounded-md shadow-sm text-xs" id="language-toggle">
+                    <button type="button"
+                        class="px-2 py-1 border border-gray-200 rounded-l-md font-medium text-gray-600 transition data-[active=true]:bg-gray-100 data-[active=true]:text-gray-900"
+                        data-lang="zh">中</button>
+                    <button type="button"
+                        class="px-2 py-1 border border-l-0 border-gray-200 rounded-r-md font-medium text-gray-600 transition data-[active=true]:bg-gray-100 data-[active=true]:text-gray-900"
+                        data-lang="en">EN</button>
+                </div>
+            </div>
+
+            <form id="calculator-form" class="space-y-5">
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider" style="color: var(--morandi-blue)">
+                        Patient Details</h3>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1" for="patient_id"
+                            data-i18n="patient_id_label">Patient ID</label>
+                        <input type="text" id="patient_id" class="form-input" value="PATIENT-8001"
+                            placeholder="e.g. P001" data-i18n-placeholder="patient_id_placeholder" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="flex-1">
+                            <label class="block text-xs font-medium text-gray-600 mb-1" for="chrono_age"
+                                data-i18n="chrono_age_label">Age (Years)</label>
+                            <input type="number" id="chrono_age" class="form-input" value="70" step="0.1" required>
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-xs font-medium text-gray-600 mb-1" for="sex"
+                                data-i18n="sex_label">Sex</label>
+                            <select id="sex" class="form-input">
+                                <option value="male" data-i18n="sex_option_male">Male</option>
+                                <option value="female" data-i18n="sex_option_female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-gray-100 space-y-3">
+                    <div class="flex justify-between items-baseline">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider" style="color: var(--morandi-blue)">
+                            Data Upload</h3>
+                        <a href="sample_radiomics.csv" download
+                            class="text-[10px] hover:underline flex items-center gap-1 font-semibold"
+                            style="color: var(--morandi-blue)" data-i18n="download_sample">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Sample CSV
+                        </a>
+                    </div>
+
+                    <div
+                        class="bg-gray-50 rounded-lg p-4 border border-gray-200 text-center relative hover:bg-gray-100 transition">
+                        <input type="file" id="radiomics_file" accept=".csv"
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="text-sm font-medium" style="color: var(--morandi-text-main)"
+                            id="radiomics_file_label">Click or Drag to Upload Radiomics CSV</p>
+                        <p class="text-xs mt-1" style="color: var(--morandi-text-muted)">.csv format required</p>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="p-6 mt-auto border-t border-gray-100 bg-gray-50 flex-shrink-0">
+            <button type="button" id="upload-btn"
+                class="w-full btn-primary py-3 rounded-lg font-bold tracking-wide shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span data-i18n="upload_button">Generate Report</span>
+            </button>
+            <div class="mt-4 text-center">
+                <button onclick="window.print()"
+                    class="text-xs font-medium hover:underline flex items-center justify-center gap-1 mx-auto"
+                    style="color: var(--morandi-blue)" data-i18n="print_btn">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                        </path>
+                    </svg>
+                    Print / Export PDF
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Panel: Dashboard Results -->
+    <main id="dashboard-right" class="flex-1 p-4 md:p-8 h-screen overflow-y-auto w-full relative">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+            <!-- Placeholder -->
+            <div id="report-placeholder"
+                class="h-full flex flex-col items-center justify-center text-center py-32 rounded-2xl"
+                style="border: 2px dashed var(--morandi-border)">
+                <div class="bg-gray-50 rounded-full p-6 mb-4">
+                    <svg class="w-12 h-12" style="color: var(--morandi-blue-light)" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-semibold mb-2" style="color: var(--morandi-blue-dark)"
+                    data-i18n="placeholder_title">No Report Generated</h2>
+                <p class="text-sm max-w-sm" style="color: var(--morandi-text-muted)" data-i18n="placeholder_desc">Input
+                    patient details and upload the required CSV file on the left panel to begin.</p>
+            </div>
+
+            <!-- Output Container -->
+            <div id="report-output" class="space-y-6 hidden animate-fade-in">
+
+                <!-- Dashboard Header (Report Meta) -->
+                <div class="flex justify-between items-end border-b pb-4" style="border-color: var(--morandi-border)">
+                    <div>
+                        <h2 class="text-2xl font-bold" style="color: var(--morandi-text-main)">Patient Report: <span
+                                id="report_patient_name" class="font-mono"></span></h2>
+                        <p class="text-sm mt-1" style="color: var(--morandi-text-muted)"><span
+                                data-i18n="patient_sex_label">Sex:</span> <span id="report_patient_sex"
+                                class="font-medium"></span> &nbsp;|&nbsp; <span
+                                data-i18n="generated_time_label">Generated:</span> <span id="report_time"
+                                class="font-medium"></span></p>
+                    </div>
+                    <div class="text-right no-print">
+                        <span id="report-status-badge"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold badge-green">
+                            <span class="w-2 h-2 rounded-full bg-current"></span> Status: Computed
+                        </span>
+                    </div>
+                </div>
+
+                <div id="report-mode-banner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+                <!-- Top Row: Main Age KPIs -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div
+                        class="bg-white rounded-2xl p-6 card-shadow flex flex-col justify-center items-center text-center">
+                        <p class="text-sm font-semibold uppercase tracking-wider mb-2"
+                            style="color: var(--morandi-text-muted)" data-i18n="chrono_age_label_large">Chronological
+                            Age</p>
+                        <p class="text-5xl font-bold" style="color: var(--morandi-text-main)"
+                            data-id="patient_chrono_age_large">--</p>
+                        <p class="text-xs mt-2" style="color: var(--morandi-text-muted)" data-i18n="unit_year">Years</p>
+                    </div>
+                    <div
+                        class="bg-white rounded-2xl p-6 card-shadow flex flex-col justify-center items-center text-center relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10"
+                            style="background: linear-gradient(135deg, var(--morandi-blue), transparent)"></div>
+                        <p class="text-sm font-semibold uppercase tracking-wider mb-2"
+                            style="color: var(--morandi-blue)" data-i18n="chest_bio_age_label_large">Chest BioAge</p>
+                        <p class="text-5xl font-bold" style="color: var(--morandi-blue-dark)"
+                            data-id="chest_bio_age_large">--</p>
+                        <p class="text-xs mt-2" style="color: var(--morandi-blue)" data-i18n="subtext_imaging">Imaging
+                            Based</p>
+                    </div>
+                    <div
+                        class="bg-white rounded-2xl p-6 card-shadow flex flex-col justify-center items-center text-center">
+                        <p class="text-sm font-semibold uppercase tracking-wider mb-2"
+                            style="color: var(--morandi-text-muted)" data-i18n="chest_baa_label_large">Global Chest BAA
+                        </p>
+                        <p class="text-5xl font-bold" id="chest_baa_kpi">--</p>
+                        <div class="mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                            id="chest_baa_badge">--</div>
+                    </div>
+                </div>
+
+                <!-- Middle Row: Visualizations -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Left: System/Organ Breakdown Bar Chart -->
+                    <div class="bg-white rounded-2xl p-6 card-shadow flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold" style="color: var(--morandi-text-main)"
+                                data-i18n="system_baa_title">System & Organ BAA Profile</h3>
+                            <span class="text-xs px-2 py-1 rounded bg-gray-100"
+                                style="color: var(--morandi-text-muted)">Years Accel/Decel</span>
+                        </div>
+                        <div class="flex-1 w-full relative min-h-[300px]">
+                            <canvas id="baaBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Cox Radar Chart -->
+                    <div class="bg-white rounded-2xl p-6 card-shadow flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold" style="color: var(--morandi-text-main)"
+                                data-i18n="mr_section_title">Longitudinal Disease Risks (Cox)</h3>
+                            <span class="text-xs px-2 py-1 rounded bg-gray-100"
+                                style="color: var(--morandi-text-muted)">System-Predicted</span>
+                        </div>
+                        <div class="flex-1 w-full relative min-h-[300px] flex items-center justify-center">
+                            <canvas id="riskRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Row: Detailed Risk Table & LLM -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Risk Table (1/3 width on large screens) -->
+                    <div class="bg-white rounded-2xl p-6 card-shadow lg:col-span-1 flex flex-col">
+                        <h3 class="text-sm font-bold uppercase tracking-wider mb-4"
+                            style="color: var(--morandi-blue-dark)">Top Risk Factors</h3>
+                        <div id="mr-risk-content" class="flex-1 overflow-y-auto pr-2 space-y-3 max-h-[400px]">
+                            <!-- Rows injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- LLM Panel (2/3 width) -->
+                    <div class="bg-white rounded-2xl p-6 card-shadow lg:col-span-2 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-2"
+                                style="color: var(--morandi-blue-dark)">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                                    </path>
+                                </svg>
+                                <span data-i18n="llm_section_title">AI Clinical Interpretation</span>
+                            </h3>
+                            <button id="llm-explain-button"
+                                class="text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-gray-100 transition no-print"
+                                style="color: var(--morandi-blue); border: 1px solid var(--morandi-blue-light)"
+                                data-i18n="llm_button">Generate Insight</button>
+                        </div>
+
+                        <div id="llm-explanation-text"
+                            class="flex-1 text-sm leading-relaxed rounded-xl p-5 bg-gray-50 border border-gray-100"
+                            style="color: var(--morandi-text-main)">
+                            <div class="h-full flex items-center justify-center text-gray-400 italic">
+                                Click 'Generate Insight' for a personalized summary.
+                            </div>
+                        </div>
+
+                        <!-- LLM Config (Hidden in print) -->
+                        <div
+                            class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-4 no-print text-xs">
+                            <div>
+                                <label class="block font-medium text-gray-600 mb-1" data-i18n="llm_api_label">DeepSeek
+                                    API Key</label>
+                                <input type="password" id="llm-api-key" class="form-input text-xs py-1.5"
+                                    placeholder="sk-...">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-gray-600 mb-1"
+                                    data-i18n="custom_question_label">Specific Question (Optional)</label>
+                                <input type="text" id="llm-custom-question" class="form-input text-xs py-1.5"
+                                    placeholder="e.g. Any concerns for HTN?">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <script>
+        const translations = {
+            zh: {
+                page_title: '多模态胸部生物学年龄计算器',
+                hero_title: 'BioAge 计算器',
+                hero_subtitle: '胸部多模态 BAA 与系统疾病 Cox 风险评估工具',
+                generated_time_label: '生成时间',
+                chrono_age_label_large: '时序年龄',
+                chest_bio_age_label_large: '中心胸部影像年龄 (ChestAge)',
+                subtext_imaging: '基于医学影像',
+                chest_baa_label_large: '系统级加速老化率 (BAA)',
+                delta_age_hint: 'ΔAge (BioAge - Chrono)',
+                section_upload_title: '上传与填写',
+                patient_id_label: '患者 ID',
+                patient_id_placeholder: '如 P001',
+                chrono_age_label: '时序年龄 (岁)',
+                sex_label: '性别',
+                sex_option_male: '男 Male',
+                sex_option_female: '女 Female',
+                step1_title: '步骤 1',
+                step1_desc: '影像组学 CSV（必选）',
+                radiomics_file_label: '选择文件',
+                radiomics_file_hint: '示例列：ID、Age、Sex、器官纹理特征',
+                step2_title: '步骤 2',
+                step2_desc: '血液 / 体成分 CSV（可选）',
+                hema_file_label: '血检 CSV',
+                body_file_label: '体成分 CSV',
+                optional_text: '可选',
+                step2_hint: '若不提供，将只输出 ChestAge (imaging)',
+                step3_title: '步骤 3',
+                step3_desc: '点击按钮生成 BioAge 与纵向风险报告',
+                upload_button: '生成报告',
+                upload_hint: '输出各系统/器官 BAA 以及核心疾病预测风险',
+                placeholder_title: '尚未生成报告',
+                placeholder_desc: '请先填写信息并上传 CSV',
+                report_patient_info: '患者信息',
+                patient_sex_label: '性别：',
+                chestage_title: 'ChestAge (Imaging)',
+                unit_year: '岁',
+                chest_baa_hint: 'BAA (ΔAge)',
+                system_baa_title: '系统与器官 BAA 画像分布',
+                system_cardio: '心血管',
+                system_musk: '肌骨',
+                system_pulmo: '呼吸',
+                organ_baa_title: '器官 BAA',
+                organ_baa_subtitle: '单位：岁',
+                organ_heart: '心脏',
+                organ_vessel: '血管',
+                organ_bone: '骨骼',
+                organ_muscle: '肌肉',
+                organ_lung: '肺',
+                organ_airway: '气道',
+                mr_section_title: '重大疾病纵向风险 (Cox 模型)',
+                mr_section_desc: 'Top 8 核心疾病，由系统层 BAA 预测',
+                mr_waiting: '等待预测结果...',
+                llm_api_label: 'DeepSeek API Key',
+                llm_base_url_label: 'Base URL',
+                llm_panel_focus: '追问类型（可多选）',
+                option_diet: '膳食建议',
+                option_exercise: '运动建议',
+                option_lifestyle: '生活习惯',
+                custom_question_label: '自定义追问（选填）',
+                custom_question_placeholder: '例如：患者有轻度高血压，是否需要特别注意？',
+                llm_button: '请求专家级解读',
+                llm_section_title: 'AI 临床诊断辅助分析',
+                error_no_radiomics: '请至少上传影像组学 CSV',
+                button_loading: '计算中...',
+                error_compute_failed: '计算失败：',
+                no_baa_metrics: '未获取到 BAA 指标，请检查模型输出。',
+                mr_calc_failed: 'MR 风险计算失败：',
+                no_risk_available: '暂无可用结局。',
+                status_demo: '演示模式',
+                status_authorized: '授权推理',
+                demo_mode_notice: '当前为公开版 demo 模式，结果为合成示例，仅用于展示界面与 API 流程，不代表真实模型输出。',
+                alert_calc_mr_first: '请先计算疾病风险。',
+                alert_enter_api_key: '请输入 DeepSeek API Key',
+                llm_generating: '正在生成解读...',
+                llm_success_empty: '生成成功，但返回空内容。',
+                llm_failed: '生成失败：',
+                print_btn: '打印报告 / Print Report',
+                download_sample: '下载示例 (Download Sample)',
+                placeholder_title: '尚未生成报告',
+                placeholder_desc: '请先填写信息并上传 CSV',
+                system_baa_bars: '系统与器官加速老化率 (BAA)',
+                mr_risks_radar: '预测健康结局',
+                mr_risks_list: '个体相对风险 (RR)',
+            },
+            en: {
+                page_title: 'BioAge Calculator (Multimodal Chest)',
+                hero_title: 'BioAge Calculator',
+                hero_subtitle: 'Multimodal Chest BAAs & Cox Risks',
+                print_btn: 'Print / Export PDF',
+                download_sample: 'Download Sample',
+                generated_time_label: 'Generated',
+                chrono_age_label_large: 'Chronological Age',
+                chest_bio_age_label_large: 'Chest BioAge',
+                subtext_imaging: 'Imaging Based',
+                chest_baa_label_large: 'Global Chest BAA',
+                delta_age_hint: 'ΔAge (BioAge - Chrono)',
+                section_upload_title: 'Upload & inputs',
+                patient_id_label: 'Patient ID',
+                patient_id_placeholder: 'e.g. P001',
+                chrono_age_label: 'Age (Years)',
+                sex_label: 'Sex',
+                sex_option_male: 'Male',
+                sex_option_female: 'Female',
+                step1_title: 'Step 1',
+                step1_desc: 'Radiomics CSV (required)',
+                radiomics_file_label: 'Click or Drag to Upload Radiomics CSV',
+                radiomics_file_hint: 'Sample columns: ID, age, sex, organ texture features',
+                step2_title: 'Step 2',
+                step2_desc: 'Blood / body composition CSV (optional)',
+                hema_file_label: 'Hematology CSV',
+                body_file_label: 'Body composition CSV',
+                optional_text: 'Optional',
+                step2_hint: 'If omitted, only ChestAge (imaging) is returned',
+                step3_title: 'Step 3',
+                step3_desc: 'Click to build the BioAge + Cox Risk report',
+                upload_button: 'Generate Report',
+                upload_hint: 'Outputs system/organ BAAs and core disease predicted risks',
+                placeholder_title: 'No Report Generated',
+                placeholder_desc: 'Input patient details and upload the required CSV file on the left panel to begin.',
+                report_patient_info: 'Patient info',
+                patient_sex_label: 'Sex: ',
+                chestage_title: 'ChestAge (Imaging)',
+                unit_year: 'Years',
+                chest_baa_hint: 'BAA (ΔAge)',
+                system_baa_title: 'System & Organ BAA Profile',
+                system_cardio: 'Cardiovascular',
+                system_musk: 'Musculoskeletal',
+                system_pulmo: 'Pulmonary',
+                organ_baa_title: 'Organ BAA',
+                organ_baa_subtitle: 'Unit: years',
+                organ_heart: 'Heart',
+                organ_vessel: 'Vessel',
+                organ_bone: 'Bone',
+                organ_muscle: 'Muscle',
+                organ_lung: 'Lung',
+                organ_airway: 'Airway',
+                mr_section_title: 'Longitudinal Disease Risks (Cox)',
+                mr_section_desc: 'Top 8 core diseases predicted by systemic BAAs',
+                mr_waiting: 'Waiting for predictions...',
+                llm_api_label: 'DeepSeek API Key',
+                llm_base_url_label: 'Base URL',
+                llm_panel_focus: 'Follow-up focus (multi-select)',
+                option_diet: 'Diet guidance',
+                option_exercise: 'Exercise guidance',
+                option_lifestyle: 'Lifestyle habits',
+                custom_question_label: 'Specific Question (Optional)',
+                custom_question_placeholder: 'e.g. Any concerns for HTN?',
+                llm_button: 'Generate Insight',
+                llm_section_title: 'AI Clinical Interpretation',
+                error_no_radiomics: 'Please upload the radiomics CSV.',
+                button_loading: 'Running...',
+                error_compute_failed: 'Computation failed: ',
+                no_baa_metrics: 'No BAA metrics found. Check model output.',
+                mr_calc_failed: 'MR risk calculation failed: ',
+                no_risk_available: 'No outcomes available.',
+                status_demo: 'Demo mode',
+                status_authorized: 'Authorized inference',
+                demo_mode_notice: 'Public demo mode is active. Outputs are synthetic and intended only to demonstrate the interface and API flow.',
+                alert_calc_mr_first: 'Calculate MR risks first.',
+                alert_enter_api_key: 'Enter your DeepSeek API key.',
+                llm_generating: 'Generating explanation...',
+                llm_success_empty: 'Generated successfully but returned empty content.',
+                llm_failed: 'Generation failed: ',
+            },
+        };
+
+        let currentLanguage = 'en';
+        let latestBioAge = null;
+        let latestMrResult = null;
+        let radarChart = null;
+        let baaBarChart = null;
+
+        const API_BASE = window.API_BASE_URL || 'http://127.0.0.1:8000';
+        const fileLabelKeys = {
+            radiomics: 'radiomics_file_label'
+        };
+
+        const languageButtons = document.querySelectorAll('#language-toggle button');
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadBtnLabel = uploadBtn.querySelector('[data-i18n="upload_button"]');
+
+        languageButtons.forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        ['radiomics'].forEach(prefix => {
+            const input = document.getElementById(`${prefix}_file`);
+            const label = document.getElementById(`${prefix}_file_label`);
+            if (input && label) {
+                input.addEventListener('change', () => {
+                    label.textContent = input.files[0]?.name || t(fileLabelKeys[prefix]);
+                });
+            }
+        });
+
+        uploadBtn.addEventListener('click', uploadAndCompute);
+
+        function t(key) {
+            const langDict = translations[currentLanguage] || translations.zh;
+            if (langDict[key] !== undefined) return langDict[key];
+            return (translations.zh || {})[key] ?? key;
+        }
+
+        function applyTranslations() {
+            const langDict = translations[currentLanguage] || translations.zh;
+            document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
+            const titleEl = document.querySelector('title[data-i18n="page_title"]');
+            if (titleEl) {
+                titleEl.textContent = langDict.page_title;
+                document.title = langDict.page_title;
+            }
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (langDict[key] !== undefined) {
+                    el.textContent = langDict[key];
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.dataset.i18nPlaceholder;
+                if (langDict[key] !== undefined) {
+                    el.setAttribute('placeholder', langDict[key]);
+                }
+            });
+            updateFileLabels();
+        }
+
+        function updateFileLabels() {
+            Object.entries(fileLabelKeys).forEach(([prefix, key]) => {
+                const input = document.getElementById(`${prefix}_file`);
+                const label = document.getElementById(`${prefix}_file_label`);
+                if (input && label && !input.files.length) {
+                    label.textContent = t(key);
+                }
+            });
+        }
+
+        function setLanguage(lang) {
+            if (!translations[lang]) return;
+            currentLanguage = lang;
+            languageButtons.forEach(btn => {
+                btn.dataset.active = btn.dataset.lang === lang ? 'true' : 'false';
+            });
+            applyTranslations();
+            if (latestBioAge) {
+                populateBioAgeReport(latestBioAge);
+            }
+            if (latestMrResult) {
+                updateMrPanel(latestMrResult.data);
+            } else {
+                const waiting = document.querySelector('#mr-risk-content [data-i18n="mr_waiting"]');
+                if (waiting) waiting.textContent = t('mr_waiting');
+            }
+        }
+
+        function setUploadButtonState(isLoading) {
+            const text = isLoading ? t('button_loading') : t('upload_button');
+            if (uploadBtnLabel) {
+                uploadBtnLabel.textContent = text;
+            } else {
+                uploadBtn.textContent = text;
+            }
+        }
+
+        async function uploadAndCompute() {
+            const radFile = document.getElementById('radiomics_file').files[0];
+            if (!radFile) {
+                alert(t('error_no_radiomics'));
+                return;
+            }
+            uploadBtn.disabled = true;
+            setUploadButtonState(true);
+            const formData = new FormData();
+            formData.append('radiomics', radFile);
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/compute_bioage`, { method: 'POST', body: formData });
+                if (!resp.ok) throw new Error(await resp.text());
+                const data = await resp.json();
+                latestBioAge = data;
+                populateBioAgeReport(data);
+                await requestMrRisk(data);
+            } catch (err) {
+                console.error(err);
+                alert(t('error_compute_failed') + err.message);
+            } finally {
+                uploadBtn.disabled = false;
+                setUploadButtonState(false);
+            }
+        }
+
+        function populateBioAgeReport(data) {
+            document.getElementById('report-placeholder').classList.add('hidden');
+            document.getElementById('report-output').classList.remove('hidden');
+            // Set Main KPIs
+            setText('#report_patient_name', data.id);
+            setText('#report_patient_sex', data.sex);
+
+            const now = new Date();
+            setText('#report_time', now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+
+            const statusBadge = document.getElementById('report-status-badge');
+            const modeBanner = document.getElementById('report-mode-banner');
+            const isDemoMode = data.mode === 'demo';
+            if (statusBadge) {
+                statusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${isDemoMode ? 'badge-blue' : 'badge-green'}`;
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span>${isDemoMode ? t('status_demo') : t('status_authorized')}`;
+            }
+            if (modeBanner) {
+                if (isDemoMode) {
+                    modeBanner.className = 'rounded-xl border px-4 py-3 text-sm badge-blue';
+                    modeBanner.textContent = data.message || t('demo_mode_notice');
+                } else {
+                    modeBanner.className = 'hidden rounded-xl border px-4 py-3 text-sm';
+                    modeBanner.textContent = '';
+                }
+            }
+
+            setText('[data-id="patient_chrono_age_large"]', formatNumber(data.age));
+
+            let chestBioAge = '--';
+            if (data.chest && data.chest.length > 0 && typeof data.chest[0].ChestAge === 'number') {
+                chestBioAge = data.chest[0].ChestAge;
+            }
+            setText('[data-id="chest_bio_age_large"]', formatNumber(chestBioAge));
+
+            // Find Chest BAA
+            let mainBaa = 0;
+            if (data.baa && data.baa.length > 0) {
+                const b = data.baa[0];
+                mainBaa = b.ChestAge_imaging_BAA_train ?? b.ChestAge_multimodal_BAA_train ?? mainBaa;
+            }
+
+            const baaEl = document.getElementById('chest_baa_kpi');
+            const badgeEl = document.getElementById('chest_baa_badge');
+            if (baaEl && badgeEl) {
+                const val = formatNumber(mainBaa);
+                baaEl.textContent = val > 0 ? `+${val}` : val;
+
+                if (mainBaa > 0) {
+                    baaEl.style.color = 'var(--morandi-red)';
+                    badgeEl.className = 'mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold badge-red';
+                    badgeEl.textContent = 'Accelerated Aging';
+                } else {
+                    baaEl.style.color = 'var(--morandi-green)';
+                    badgeEl.className = 'mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold badge-green';
+                    badgeEl.textContent = 'Slower Aging';
+                }
+            }
+
+            // Extract all BAAs for the Bar Chart
+            const allBaas = data.baa && data.baa.length > 0 ? data.baa[0] : {};
+            const barDataParams = [
+                { key: 'SystemAge_CardioSys_BAA_train', label: 'Cardiovascular' },
+                { key: 'SystemAge_PulmoSys_BAA_train', label: 'Pulmonary' },
+                { key: 'SystemAge_MuskSys_BAA_train', label: 'Musculoskeletal' },
+                { key: 'OrganAge_Heart_BAA_train', label: 'Heart' },
+                { key: 'OrganAge_Vessel_BAA_train', label: 'Vessels' },
+                { key: 'OrganAge_Bone_BAA_train', label: 'Bone' },
+                { key: 'OrganAge_Lung_BAA_train', label: 'Lung' }
+            ];
+
+            updateBaaBarChart(allBaas, barDataParams);
+
+            if (Object.keys(allBaas).length > 0) {
+                requestMrRisk(data);
+            }
+        }
+
+        function updateBaaBarChart(baaObj, configList) {
+            const ctx = document.getElementById('baaBarChart');
+            if (!ctx) return;
+
+            const labels = [];
+            const dataVals = [];
+            const colors = [];
+
+            configList.forEach(c => {
+                const val = baaObj[c.key];
+                if (typeof val === 'number') {
+                    labels.push(c.label);
+                    dataVals.push(val);
+                    colors.push(val >= 0 ? 'rgba(200, 130, 116, 0.8)' : 'rgba(135, 157, 137, 0.8)'); // Morandi Red vs Green
+                }
+            });
+
+            if (baaBarChart) {
+                baaBarChart.data.labels = labels;
+                baaBarChart.data.datasets[0].data = dataVals;
+                baaBarChart.data.datasets[0].backgroundColor = colors;
+                baaBarChart.update();
+            } else {
+                baaBarChart = new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Years accel/decel',
+                            data: dataVals,
+                            backgroundColor: colors,
+                            borderRadius: 4,
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                title: { display: true, text: 'BAA (Years)', color: '#8395A7', font: { size: 10 } }
+                            },
+                            y: { grid: { display: false }, ticks: { color: '#5C6B73', font: { weight: '500' } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function formatNumber(val) {
+            if (val === undefined || val === null || Number.isNaN(val)) return '--';
+            return typeof val === 'number' ? val.toFixed(2) : val;
+        }
+
+        function setText(selector, value) {
+            const el = document.querySelector(selector);
+            if (el) el.textContent = value ?? '--';
+        }
+
+        function setSystemCard(selector, value) {
+            const el = document.querySelector(selector);
+            if (!el) return;
+            el.textContent = formatNumber(value);
+            el.className = value >= 0 ? 'text-xl font-semibold text-red-600' : 'text-xl font-semibold text-blue-600';
+        }
+
+        async function requestMrRisk(data) {
+            const baaEntry = (data.baa && data.baa[0]) || {};
+            const exposures = Object.fromEntries(
+                Object.entries(baaEntry).filter(([k, v]) => typeof v === 'number' && Number.isFinite(v))
+            );
+            if (!Object.keys(exposures).length) {
+                updateMrPanel(null, t('no_baa_metrics'));
+                return;
+            }
+            try {
+                const resp = await fetch(`${API_BASE}/api/calc_risk`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chrono_age: data.age ?? 0,
+                        sex: data.sex ?? '',
+                        baa: exposures,
+                    }),
+                });
+                if (!resp.ok) throw new Error(await resp.text());
+                const result = await resp.json();
+                latestMrResult = result;
+                updateMrPanel(result.data);
+            } catch (err) {
+                console.error(err);
+                updateMrPanel(null, t('mr_calc_failed') + err.message);
+            }
+        }
+
+        function updateMrPanel(risksArray, message) {
+            const container = document.getElementById('mr-risk-content');
+            container.innerHTML = '';
+
+            // Call chart update function
+            updateRadarChart(risksArray);
+
+            if (!risksArray) {
+                container.innerHTML = `<p class="text-sm text-red-500">${message}</p>`;
+                return;
+            }
+            if (!risksArray.length) {
+                container.innerHTML = `<p class="text-sm text-gray-500">${t('no_risk_available')}</p>`;
+                return;
+            }
+            risksArray.slice(0, 20).forEach(info => {
+                const name = info.outcome || info.outcome_id;
+                const predictor_base = info.predictor_used || '';
+                const clean_pred = predictor_base.replace('_train', '').replace('SystemAge_', '').replace('OrganAge_', '').replace('_imaging_BAA', '');
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between border-b last:border-0 py-1.5';
+                row.innerHTML = `
+            <div class="flex-1">
+                <p class="text-sm font-medium text-gray-800">${name}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                    <span class="inline-flex items-center text-xs px-2 py-0.5 rounded-full ${badgeClass(info.evidence)}">
+                        ${info.evidence || '--'}
+                    </span>
+                    <span class="text-[10px] text-gray-400">by ${clean_pred}</span>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="text-lg font-bold" style="color: var(--morandi-red)">${info.rr?.toFixed(2) ?? '--'}x</div>
+                <div class="text-[10px] text-gray-400">Relative Risk</div>
+            </div>
+        `;
+                container.appendChild(row);
+            });
+        }
+
+        function badgeClass(level) {
+            const l = (level || '').toLowerCase();
+            if (l.includes('strong') || l.includes('极强')) return 'badge-red';
+            if (l.includes('high') || l.includes('强')) return 'badge-red';
+            if (l.includes('medium') || l.includes('中')) return 'badge-blue';
+            return 'bg-gray-100 text-gray-600';
+        }
+
+        const llmButton = document.getElementById('llm-explain-button');
+        if (llmButton) {
+            llmButton.addEventListener('click', async () => {
+                if (!latestMrResult) {
+                    alert(t('alert_calc_mr_first'));
+                    return;
+                }
+                const apiKey = document.getElementById('llm-api-key').value.trim();
+                if (!apiKey) {
+                    alert(t('alert_enter_api_key'));
+                    return;
+                }
+                const baseUrl = document.getElementById('llm-base-url').value.trim() || 'https://api.deepseek.com';
+                const options = Array.from(document.querySelectorAll('.prompt-option:checked')).map(el => el.value);
+                const customQuestion = document.getElementById('llm-custom-question').value.trim();
+                const target = document.getElementById('llm-explanation-text');
+                showSkeletonLoader(target);
+                const payload = {
+                    language: currentLanguage,
+                    api_key: apiKey,
+                    base_url: baseUrl,
+                    calc_result: {
+                        ...latestMrResult,
+                        prompt_preferences: {
+                            options,
+                            custom_question: customQuestion,
+                        },
+                    },
+                };
+                try {
+                    const resp = await fetch(`${API_BASE}/api/explain`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    if (!resp.ok) throw new Error(await resp.text());
+                    const data = await resp.json();
+                    target.innerHTML = `<div class="animate-fade-in">${data.text || t('llm_success_empty')}</div>`;
+                } catch (err) {
+                    console.error(err);
+                    target.innerHTML = `<div class="text-red-500">${t('llm_failed')} ${err.message}</div>`;
+                }
+            });
+
+            function showSkeletonLoader(target) {
+                target.innerHTML = `
+                    <div class="animate-pulse flex flex-col gap-3">
+                        <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                        <div class="h-4 bg-gray-200 rounded w-full"></div>
+                        <div class="h-4 bg-gray-200 rounded w-5/6"></div>
+                        <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateRadarChart(risksArray) {
+            const ctx = document.getElementById('riskRadarChart');
+            if (!ctx) return;
+            if (!risksArray || !risksArray.length) {
+                if (radarChart) { radarChart.destroy(); radarChart = null; }
+                return;
+            }
+            // limit to top 8 items since we have 8 systems
+            const labels = risksArray.slice(0, 8).map(r => r.outcome || r.outcome_id);
+            const dataVals = risksArray.slice(0, 8).map(r => Math.max(0, r.rr));
+
+            if (radarChart) {
+                radarChart.data.labels = labels;
+                radarChart.data.datasets[0].data = dataVals;
+                radarChart.update();
+            } else {
+                radarChart = new Chart(ctx.getContext('2d'), {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Relative Risk (RR)',
+                            data: dataVals,
+                            backgroundColor: 'rgba(122, 139, 153, 0.2)',
+                            borderColor: 'rgba(92, 107, 115, 1)',
+                            pointBackgroundColor: 'rgba(92, 107, 115, 1)',
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0,0,0,0.1)' },
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                pointLabels: {
+                                    font: { size: 10, family: 'Inter', weight: '500' },
+                                    color: '#6b7280'
+                                },
+                                ticks: {
+                                    backdropColor: 'transparent',
+                                    stepSize: 0.1,
+                                    font: { size: 9 },
+                                    color: '#9ca3af'
+                                },
+                                suggestedMin: 0.8
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        }
+
+        setLanguage('en');
+    </script>
+
+</body>
+
+</html>

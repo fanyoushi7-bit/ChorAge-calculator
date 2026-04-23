@@ -1,0 +1,14 @@
+{
+  "_notice": "Public placeholder only. This repository ships demo-safe scaffolding rather than the production MR parameter bundle. Configure BIOAGE_PRIVATE_CONFIG_DIR to use approved private assets.",
+  "exposures_meta": {
+    "ChestAge_imaging_BAA_train": {
+      "mean": 0.0,
+      "sd": 5.0
+    },
+    "SystemAge_CardioSys_BAA_train": {
+      "mean": 0.0,
+      "sd": 5.0
+    }
+  },
+  "outcomes": {}
+}
